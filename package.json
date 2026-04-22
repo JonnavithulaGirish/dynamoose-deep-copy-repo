@@ -1,0 +1,19 @@
+{
+  "name": "dynamoose-deep-copy-repo",
+  "private": true,
+  "description": "Isolated reproducer for the dynamoose v4 deep_copy shared-reference bug. Not part of the yarn workspace graph.",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "scripts": {
+    "repro": "ts-node repro.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/util-dynamodb": "^3.622.0",
+    "dynamoose": "4.1.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.0"
+  }
+}
