@@ -13,17 +13,9 @@ The original input is **not** mutated; the request payload that dynamoose builds
 
 No live DynamoDB is needed — the script uses `{ return: "request" }` so dynamoose only constructs the request payload, never sends it.
 
-### npm
+### Run with yarn
 
 ```bash
-npm install
-npm run repro
-```
-
-### yarn (Yarn 4 / berry)
-
-```bash
-touch yarn.lock     # only the first time, so yarn treats this as a standalone project
 yarn install
 yarn repro
 ```
@@ -67,20 +59,16 @@ deep_copy result: {
 `shippingAddress` is silently omitted from the `PutRequest.Item` for **every** order in the batch. The same drop happens through `Model.create` and the two-arg form of `Model.update`. The original `orders` input is untouched (`orders[0].billingAddress === orders[0].shippingAddress` is still `true` after the call) — only the deep copy that becomes the wire payload is missing the field.
 
 The end of the script also calls `utils.deep_copy` directly with no model attached to confirm the bug originates in the copier itself, not anywhere downstream.
-
-## What's in the repo
-
-| File                               | Purpose                                                                                                                                                                                                                                                  |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`repro.ts`](./repro.ts)           | The reproducer. TypeScript, decodes the request payload with [`unmarshall`](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/Package/-aws-sdk-util-dynamodb/) from `@aws-sdk/util-dynamodb` (the same function the AWS SDK uses on the read path). |
-| [`package.json`](./package.json)   | Pins `dynamoose@4.1.5` and `@aws-sdk/util-dynamodb`; uses `ts-node` for `npm run repro` / `yarn repro`.                                                                                                                                                  |
-| [`tsconfig.json`](./tsconfig.json) | Strict, CommonJS / ES2020.                                                                                                                                                                                                                               |
+                                                                                                                                |
 
 ## Other shapes that trigger the same bug
 
-The bug requires both (a) a shared object reference, and (b) the shared sub-tree to contain at least one object property. Examples that hit it in real codebases:
+The bug requires both:
+- a shared object reference, and 
+- the shared sub-tree to contain at least one object property. 
 
-- An `Order` (above) where the customer reused one address for billing and shipping.
+Examples that hit it in real codebases:
+- An `Order` where the customer reused one address for billing and shipping.
 - An audit-style record where `createdBy` and `updatedBy` are set to the same `user` object.
 - A `batchPut` whose items each carry the same shared `metadata` blob, used at two sibling keys (e.g. `metadata` and `enrichedMetadata`).
 - Any code path that builds an item via `{ ...base, foo: shared, bar: shared }` where `shared` is a sub-object built once and used twice.

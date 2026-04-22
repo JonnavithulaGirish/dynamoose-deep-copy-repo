@@ -1,7 +1,7 @@
 {
   "name": "dynamoose-deep-copy-repo",
   "private": true,
-  "description": "Isolated reproducer for the dynamoose v4 deep_copy shared-reference bug. Not part of the yarn workspace graph.",
+  "description": "Isolated reproducer for the dynamoose v4 deep_copy shared-reference bug.",
   "version": "0.0.0",
   "license": "UNLICENSED",
   "scripts": {

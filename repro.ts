@@ -89,7 +89,7 @@ async function main(): Promise<void> {
     },
   ];
 
-  // dynamoose's typings for `return: "request"` are loose; cast for clarity.
+  // BatchPut returns the request payload that dynamoose would send to DynamoDB.
   const req = await OrderModel.batchPut(orders, {
     return: 'request',
   });
